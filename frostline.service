@@ -1,0 +1,17 @@
+[Unit]
+Description=Frostline blocker (web filter, app rules, delayed loosening)
+Wants=network-pre.target
+After=network-pre.target
+RefuseManualStop=yes
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/local/sbin/frostd
+Restart=always
+RestartSec=2
+RestartPreventExitStatus=77
+LimitNOFILE=65536
+OOMScoreAdjust=-900
+
+[Install]
+WantedBy=multi-user.target

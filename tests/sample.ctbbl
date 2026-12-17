@@ -1,0 +1,310 @@
+{
+ "Adult sites": {
+  "enabled": "true",
+  "autostart": "none",
+  "type": "continuous",
+  "timer": "",
+  "startTime": "2026,1,1,0,0",
+  "pomodoroTime": "",
+  "lock": "none",
+  "lockUnblock": "true",
+  "restartUnblock": "true",
+  "break": "none",
+  "password": "",
+  "randomTextLength": "4000",
+  "window": "",
+  "users": "all",
+  "web": [
+   "pornhub.com",
+   "*.xxx",
+   "*porn*",
+   "*.*/*q=*porn*"
+  ],
+  "exceptions": [
+   "file://*.*"
+  ],
+  "apps": []
+ },
+ "Social": {
+  "enabled": "true",
+  "autostart": "none",
+  "type": "continuous",
+  "timer": "",
+  "startTime": "2026,1,1,0,0",
+  "pomodoroTime": "",
+  "lock": "none",
+  "lockUnblock": "true",
+  "restartUnblock": "true",
+  "break": "none",
+  "password": "",
+  "randomTextLength": "800,words,show,keep,",
+  "window": "",
+  "users": "all",
+  "web": [
+   "reddit.com",
+   "x.com",
+   "instagram.com/reels"
+  ],
+  "exceptions": [
+   "file://*.*"
+  ],
+  "apps": []
+ },
+ "Other browsers": {
+  "enabled": "true",
+  "autostart": "none",
+  "type": "continuous",
+  "timer": "",
+  "startTime": "2026,1,1,0,0",
+  "pomodoroTime": "",
+  "lock": "none",
+  "lockUnblock": "true",
+  "restartUnblock": "true",
+  "break": "none",
+  "password": "",
+  "randomTextLength": "5000,chars,show,keep,",
+  "window": "",
+  "users": "all",
+  "web": [],
+  "exceptions": [
+   "file://*.*"
+  ],
+  "apps": [
+   "file:C:/Program Files/Opera/opera.exe",
+   "file:C:/Program Files/Mozilla Firefox/firefox.exe",
+   "file:C:/Program Files/Google/Chrome/Application/chrome.exe"
+  ]
+ },
+ "Video - 50 min per day": {
+  "enabled": "true",
+  "autostart": "none",
+  "type": "continuous",
+  "timer": "",
+  "startTime": "2026,1,1,0,0",
+  "pomodoroTime": "",
+  "lock": "none",
+  "lockUnblock": "true",
+  "restartUnblock": "true",
+  "break": "allowance,50,m,day,0,0,0",
+  "password": "",
+  "randomTextLength": "400,words,show,keep,",
+  "window": "",
+  "users": "all",
+  "web": [
+   "youtube.com",
+   "twitch.tv"
+  ],
+  "exceptions": [
+   "file://*.*"
+  ],
+  "apps": [
+   "file:C:/Program Files/VideoLAN/VLC/vlc.exe"
+  ]
+ },
+ "AI sites - 9 min per hour": {
+  "enabled": "true",
+  "autostart": "none",
+  "type": "continuous",
+  "timer": "",
+  "startTime": "2026,1,1,0,0",
+  "pomodoroTime": "",
+  "lock": "none",
+  "lockUnblock": "true",
+  "restartUnblock": "true",
+  "break": "allowance,9,m,60,0,0,0",
+  "password": "",
+  "randomTextLength": "5000,chars,show,keep,",
+  "window": "",
+  "users": "all",
+  "web": [
+   "chatgpt.com",
+   "perplexity.ai"
+  ],
+  "exceptions": [
+   "file://*.*"
+  ],
+  "apps": []
+ },
+ "Chess window": {
+  "enabled": "true",
+  "autostart": "none",
+  "type": "continuous",
+  "timer": "",
+  "startTime": "2026,1,1,0,0",
+  "pomodoroTime": "",
+  "lock": "window",
+  "lockUnblock": "true",
+  "restartUnblock": "true",
+  "break": "none",
+  "password": "",
+  "randomTextLength": "30",
+  "window": "unlock@21,30@23,0",
+  "users": "all",
+  "web": [
+   "lichess.org"
+  ],
+  "exceptions": [
+   "file://*.*"
+  ],
+  "apps": []
+ },
+ "Night": {
+  "enabled": "true",
+  "autostart": "none",
+  "type": "scheduled",
+  "timer": "",
+  "startTime": "2026,1,1,0,0",
+  "pomodoroTime": "",
+  "lock": "none",
+  "lockUnblock": "true",
+  "restartUnblock": "true",
+  "break": "none",
+  "password": "",
+  "randomTextLength": "800,words,show,keep,",
+  "window": "",
+  "users": "all",
+  "web": [],
+  "exceptions": [
+   "file://*.*"
+  ],
+  "apps": [
+   "file:C:/Program Files/Mozilla Firefox/firefox.exe",
+   "file:C:/Program Files/VideoLAN/VLC/vlc.exe",
+   "file:C:/Users/me/AppData/Local/AnthropicClaude/claude.exe",
+   "file:D:/Games/Some Game/SomeGame.exe",
+   "win10:Photos.exe"
+  ],
+  "schedule": [
+   {
+    "id": "0",
+    "startTime": "0,21,45",
+    "endTime": "1,0,0",
+    "break": "none"
+   },
+   {
+    "id": "1",
+    "startTime": "1,21,45",
+    "endTime": "2,0,0",
+    "break": "none"
+   },
+   {
+    "id": "2",
+    "startTime": "2,21,45",
+    "endTime": "3,0,0",
+    "break": "none"
+   },
+   {
+    "id": "3",
+    "startTime": "3,21,45",
+    "endTime": "4,0,0",
+    "break": "none"
+   },
+   {
+    "id": "4",
+    "startTime": "4,21,45",
+    "endTime": "5,0,0",
+    "break": "none"
+   },
+   {
+    "id": "5",
+    "startTime": "5,21,45",
+    "endTime": "6,0,0",
+    "break": "none"
+   },
+   {
+    "id": "6",
+    "startTime": "6,21,45",
+    "endTime": "0,0,0",
+    "break": "none"
+   },
+   {
+    "id": "7",
+    "startTime": "0,0,0",
+    "endTime": "0,9,15",
+    "break": "none"
+   },
+   {
+    "id": "8",
+    "startTime": "1,0,0",
+    "endTime": "1,9,15",
+    "break": "none"
+   },
+   {
+    "id": "9",
+    "startTime": "2,0,0",
+    "endTime": "2,9,15",
+    "break": "none"
+   },
+   {
+    "id": "10",
+    "startTime": "3,0,0",
+    "endTime": "3,9,15",
+    "break": "none"
+   },
+   {
+    "id": "11",
+    "startTime": "4,0,0",
+    "endTime": "4,9,15",
+    "break": "none"
+   },
+   {
+    "id": "12",
+    "startTime": "5,0,0",
+    "endTime": "5,9,15",
+    "break": "none"
+   },
+   {
+    "id": "13",
+    "startTime": "6,0,0",
+    "endTime": "6,9,15",
+    "break": "none"
+   }
+  ]
+ },
+ "Cold Turkey - protect itself": {
+  "enabled": "true",
+  "autostart": "none",
+  "type": "continuous",
+  "timer": "",
+  "startTime": "2026,1,1,0,0",
+  "pomodoroTime": "",
+  "lock": "none",
+  "lockUnblock": "true",
+  "restartUnblock": "true",
+  "break": "none",
+  "password": "",
+  "randomTextLength": "5000,chars,show,keep,",
+  "window": "",
+  "users": "all",
+  "web": [
+   "*.*/*q=*cold+turkey*"
+  ],
+  "exceptions": [
+   "file://*.*"
+  ],
+  "apps": []
+ },
+ "Old list": {
+  "enabled": "false",
+  "autostart": "none",
+  "type": "continuous",
+  "timer": "",
+  "startTime": "2026,1,1,0,0",
+  "pomodoroTime": "",
+  "lock": "none",
+  "lockUnblock": "true",
+  "restartUnblock": "true",
+  "break": "none",
+  "password": "",
+  "randomTextLength": "5000,chars,show,keep,",
+  "window": "",
+  "users": "all",
+  "web": [
+   "example.org"
+  ],
+  "exceptions": [
+   "file://*.*"
+  ],
+  "apps": []
+ }
+}

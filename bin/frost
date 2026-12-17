@@ -1,0 +1,5 @@
+#!/usr/bin/python3 -I
+import os, sys
+sys.path.insert(0, os.environ.get("FROSTLINE_LIB") if os.getuid() != 0 and os.environ.get("FROSTLINE_LIB") else "/usr/local/lib/frostline")
+import cli
+cli.main()

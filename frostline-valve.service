@@ -1,0 +1,6 @@
+[Unit]
+Description=Frostline safety valve: gives sudo back if the daemon has been dead longer than the root delay
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /usr/local/lib/frostline/valve.sh
