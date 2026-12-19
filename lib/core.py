@@ -21,6 +21,7 @@ DEFAULTS = {
     "family_filter": True,        # also refuse sites that Cloudflare's family resolver marks as adult or malware
     "safe_search": True,          # Google, Bing and DuckDuckGo are sent to their safe-search endpoints
     "strict_ports": False,        # only allow common ports to the internet (stops proxies and Tor on odd ports; breaks torrents)
+    "keyword_except": [],         # exact site names that keyword rules (key:word) leave alone; every other rule still applies
     "blocks": {},
 }
 GLOBAL_BOOL = ("family_filter", "safe_search", "strict_ports")
@@ -181,6 +182,7 @@ class Index:
 
     def __init__(self, cfg):
         self.dom, self.kw, self.url, self.apps = {}, [], [], []
+        self.kw_except = frozenset(cfg.get("keyword_except", ()))
         for name, b in cfg["blocks"].items():
             if not b["enabled"]:
                 continue
@@ -199,9 +201,10 @@ class Index:
         parts = host.split(".")
         for i in range(len(parts)):
             out |= self.dom.get(".".join(parts[i:]), set())
-        for k, name in self.kw:
-            if k in host:
-                out.add(name)
+        if host not in self.kw_except:        # exact name only: subdomains and look-alikes are still caught
+            for k, name in self.kw:
+                if k in host:
+                    out.add(name)
         return out
 
     def url_blocks(self, url):
@@ -298,6 +301,19 @@ def _block(cfg, op):
     return name, cfg["blocks"][name]
 
 
+def _hosts(op):
+    """Exact site names for a keyword exception. No wildcards, and no bare endings such as 'com'."""
+    out = []
+    for s in op.get("hosts") or []:
+        h = s.strip().lower() if isinstance(s, str) else ""
+        if "." not in h or not DOMAIN_RE.match(h):
+            raise ValueError("an exception is one exact site name, like mcp.example.com: %r" % (s,))
+        out.append(h)
+    if not out:
+        raise ValueError("name at least one site")
+    return sorted(set(out))
+
+
 def _name_ok(name):
     if not isinstance(name, str) or not 1 <= len(name) <= 80 or name != name.strip() or re.search(r"[\x00-\x1f]", name):
         raise ValueError("bad block name")
@@ -347,6 +363,22 @@ def plan(cfg, op):
         else:
             text = "%s block %r" % (t, name)
         return LOOSEN, b["lock"]["delay_min"], name, text
+    if t == "except":
+        hosts = [h for h in _hosts(op) if h not in cfg.get("keyword_except", ())]
+        if not hosts:
+            raise ValueError("already an exception")
+        delay = root
+        for h in hosts:
+            hit = [b for b in cfg["blocks"].values() if any(k in h for k in b["keywords"])]
+            if not hit:
+                raise ValueError("no keyword rule catches %s, so it needs no exception" % h)
+            delay = max([delay] + [b["lock"]["delay_min"] for b in hit])     # never quicker than removing the keyword
+        return LOOSEN, delay, None, "let keyword rules skip %s" % ", ".join(hosts)
+    if t == "unexcept":
+        hosts = _hosts(op)
+        if not any(h in cfg.get("keyword_except", ()) for h in hosts):
+            raise ValueError("not an exception: %s" % ", ".join(hosts))
+        return TIGHTEN, 0, None, "end the keyword exception for %s" % ", ".join(hosts)
     if t == "global":
         k, v = op.get("key"), op.get("value")
         if k in GLOBAL_BOOL:
@@ -415,6 +447,10 @@ def apply(cfg, op):
         if "lock" in op:
             merged["lock"] = dict(b["lock"], **(op["lock"] or {}))
         cfg["blocks"][name] = norm_block(merged, b["lock"]["delay_min"])
+    elif t == "except":
+        cfg["keyword_except"] = sorted(set(cfg.get("keyword_except", ())) | set(_hosts(op)))
+    elif t == "unexcept":
+        cfg["keyword_except"] = sorted(set(cfg.get("keyword_except", ())) - set(_hosts(op)))
     elif t == "global":
         cfg[op["key"]] = op["value"] if op["key"] in GLOBAL_BOOL or op["key"] == "timezone" else int(op["value"])
     else:

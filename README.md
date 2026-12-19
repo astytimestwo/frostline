@@ -35,6 +35,7 @@ Browsers that read managed policies (Chrome, Chromium, Helium, Brave, Edge, Fire
 - Adding sites, apps or blocks, enabling, lengthening a delay, switching a protection on: **immediate**.
 - Removing, disabling, deleting, changing a schedule or allowance, shortening a delay: **a request**. It happens after the block's own wait. `frost pending` shows it, `frost cancel ID` withdraws it.
 - Switching a global protection off, a sudo window, uninstalling: a request that waits the **root delay** (24 hours by default).
+- A keyword rule can catch an innocent site (`key:proxy` catches `mcp-proxy.anthropic.com`). `frost request except SITE` lets keyword rules skip that exact name; every other rule still applies to it. It waits the root delay or the longest wait of the blocks involved, whichever is longer. `frost unexcept SITE` ends it at once.
 - A block can also have a time window: requests only inside it, or only outside it.
 - A **screen block** locks the whole computer during its schedule (`frost new NAME --screen --schedule 07:00-08:00,19:15-20:00 [--except ADMIN]`). Every desktop session is locked again within two seconds of being unlocked, and text-console or SSH logins are ended. Users named with `--except` are left alone. It needs a schedule, and removing it waits like any other loosening.
 - Waiting time is counted by the daemon, not read from the clock. Time the laptop was off counts only after the clock has been checked against the network, so setting the hardware clock forward gains nothing. Schedules use a fixed timezone from the config, not the system's.
@@ -61,6 +62,7 @@ frost new NAME --screen --schedule HH:MM-HH:MM[,...] [--except USER,...]
 frost enable NAME            frost delay NAME MIN      frost on strict_ports      frost root-delay MIN
 frost import FILE.ctbbl [--dry-run]
 frost request remove NAME ITEM... | disable NAME | delete NAME | set NAME ... | off SETTING | sudo [MIN] | uninstall
+frost request except SITE... frost unexcept SITE...       frost exceptions
 frost pending                frost cancel ID
 sudo frost handoff [USER] [--delay MIN]      sudo frost handback      sudo frost arm | disarm
 ```

@@ -74,6 +74,29 @@ def unit():
     check("host other", ix.host_blocks("notexample.com") == set())
     check("host suffix trap", ix.host_blocks("example.com.evil.org") == set())
     check("tld", ix.host_blocks("anything.xxx") == {"A"})
+    # --- keyword exceptions: exact name, keyword rules only, never quicker than the blocks they touch
+    c2 = json.loads(json.dumps(cfg))
+    ex = {"op": "except", "hosts": ["mcp-proxy.anthropic.com"]}
+    c2["blocks"]["A"]["lock"]["delay_min"] = 2880
+    check("exception loosens at the block's wait", core.plan(c2, ex)[:2] == (core.LOOSEN, 2880))
+    c2["blocks"]["A"]["lock"]["delay_min"] = 5
+    check("exception waits at least the root delay", core.plan(c2, ex)[:2] == (core.LOOSEN, 1440))
+    check("exception caught before", core.Index(c2).host_blocks("mcp-proxy.anthropic.com") == {"A"})
+    core.apply(c2, ex)
+    i2 = core.Index(c2)
+    check("exception works", i2.host_blocks("mcp-proxy.anthropic.com") == set())
+    for h in ("x.mcp-proxy.anthropic.com", "mcp-proxy.anthropic.com.evil.org", "freeproxy.com", "other-proxy.anthropic.com"):
+        check("still caught: " + h, i2.host_blocks(h) == {"A"})
+    c2["blocks"]["A"]["domains"].append("anthropic.com")
+    check("a site rule beats an exception", core.Index(c2).host_blocks("mcp-proxy.anthropic.com") == {"A"})
+    for bad in ([], ["com"], ["*.anthropic.com"], ["key:proxy"], ["a b.com"], [5], ["plain.org"], ["mcp-proxy.anthropic.com"]):
+        check("bad exception %r" % bad, raises(lambda: core.plan(c2, {"op": "except", "hosts": bad})))
+    un = {"op": "unexcept", "hosts": ["mcp-proxy.anthropic.com"]}
+    check("ending it is immediate", core.plan(c2, un)[:2] == (core.TIGHTEN, 0))
+    core.apply(c2, un)
+    check("ended", c2["keyword_except"] == [] and raises(lambda: core.plan(c2, un)))
+    c3 = json.loads(json.dumps(cfg)); del c3["keyword_except"]      # a config from before this version
+    check("old config still works", core.Index(c3).host_blocks("freeproxy.com") == {"A"} and core.plan(c3, ex)[0] == core.LOOSEN)
     check("keyword host", ix.host_blocks("free-proxy-list.net") == {"A"})
     check("companion", ix.host_blocks("r3---sn-x.googlevideo.com") == {"A"} and ix.host_blocks("i.ytimg.com") == {"A"})
     check("url prefix", ix.url_blocks("www.instagram.com/reels/abc") == {"A"})
@@ -386,6 +409,18 @@ def live():
         check("can't shorten a delay directly", rc != 0, out)
         rc, out = L.frost("delay", "T1", "90")
         check("can lengthen a delay at once", rc == 0 and "Done" in out, out)
+        L.frost("new", "K1", "--delay", "2880", "key:wikiped")
+        check("keyword blocks it", L.https("www.wikipedia.org")[0] != 0)
+        rc, out = L.frost("request", "except", "www.wikipedia.org")
+        check("exception is a request with the block's wait", "Request" in out and "2.0 days" in out, out)
+        time.sleep(2.5)
+        check("exception: still blocked while waiting", L.https("www.wikipedia.org")[0] != 0)
+        L.ctl({"cmd": "advance", "seconds": 2880 * 60 + 1})
+        time.sleep(2.5)
+        check("exception: open after the wait", L.https("www.wikipedia.org")[0] == 0)
+        check("exceptions lists it", "www.wikipedia.org" in L.frost("exceptions")[1])
+        rc, out = L.frost("unexcept", "www.wikipedia.org")
+        check("unexcept is immediate", "Done" in out and L.https("www.wikipedia.org")[0] != 0, out)
         rc, out = L.frost("request", "off", "family_filter")
         check("family filter off waits the root delay", "24.0 h" in out, out)
         rc, out = L.frost("request", "uninstall")

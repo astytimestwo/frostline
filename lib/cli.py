@@ -25,6 +25,7 @@ Tighten (immediate)
   frost delay NAME MIN              make a block's wait longer
   frost on family_filter|safe_search|strict_ports
   frost root-delay MIN              make the wait for sudo/uninstall longer
+  frost unexcept SITE...            end a keyword exception
   frost import FILE.ctbbl [--dry-run]     bring in a Cold Turkey export
 
 Loosen (a request; it happens after the wait, and you can cancel it)
@@ -32,6 +33,7 @@ Loosen (a request; it happens after the wait, and you can cancel it)
   frost request disable NAME | delete NAME
   frost request set NAME [--delay MIN] [--schedule HH:MM-HH:MM|none] [--allow MIN/PER|none]
   frost request off family_filter|safe_search|strict_ports
+  frost request except SITE...      let keyword rules (key:word) skip these exact sites; frost exceptions lists them
   frost request root-delay MIN
   frost request sudo [MINUTES]      a temporary sudo window (after the handoff)
   frost request uninstall
@@ -296,6 +298,10 @@ def main():
     elif c == "new" and a:
         flags = spec_flags(a)
         said(call({"cmd": "op", "op": {"op": "create", "block": a[0], "spec": dict(items_spec(a[1:]), **flags)}}))
+    elif c == "exceptions" and not a:
+        print("\n".join(call({"cmd": "config"})["config"].get("keyword_except", [])) or "No exceptions.")
+    elif c == "unexcept" and a:
+        said(call({"cmd": "op", "op": {"op": "unexcept", "hosts": a}}))
     elif c == "enable" and len(a) == 1:
         said(call({"cmd": "op", "op": {"op": "enable", "block": a[0]}}))
     elif c == "delay" and len(a) == 2:
@@ -316,6 +322,8 @@ def main():
             op = dict({"op": "set", "block": a[0]}, **spec_flags(a))
         elif r == "off" and len(a) == 1:
             op = {"op": "global", "key": a[0], "value": False}
+        elif r == "except" and a:
+            op = {"op": "except", "hosts": sorted(set(x.strip().lower() for x in a))}
         elif r == "root-delay" and len(a) == 1:
             op = {"op": "global", "key": "root_delay_min", "value": int(a[0])}
         elif r == "sudo":
